@@ -193,6 +193,7 @@ export default function EventForm() {
                       type="url"
                       placeholder="https://example.com/image.jpg"
                       {...field}
+                      value={field.value || ""}
                       data-testid="input-event-thumbnail"
                     />
                   </FormControl>

@@ -139,7 +139,7 @@ export class DatabaseStorage implements IStorage {
 
   // Theme operations
   async getThemes(): Promise<ThemeWithCategory[]> {
-    return await db
+    const results = await db
       .select({
         id: themes.id,
         title: themes.title,
@@ -156,15 +156,20 @@ export class DatabaseStorage implements IStorage {
         eventCount: sql<number>`count(distinct ${eventThemes.eventId})`.as('eventCount'),
       })
       .from(themes)
-      .leftJoin(categories, eq(themes.categoryId, categories.id))
+      .innerJoin(categories, eq(themes.categoryId, categories.id))
       .leftJoin(subcategories, eq(themes.subcategoryId, subcategories.id))
       .leftJoin(eventThemes, eq(themes.id, eventThemes.themeId))
       .groupBy(themes.id, categories.id, subcategories.id)
       .orderBy(desc(themes.createdAt));
+
+    return results.map(result => ({
+      ...result,
+      category: result.category!,
+    }));
   }
 
   async getThemesByCategory(categorySlug: string): Promise<ThemeWithCategory[]> {
-    return await db
+    const results = await db
       .select({
         id: themes.id,
         title: themes.title,
@@ -181,12 +186,17 @@ export class DatabaseStorage implements IStorage {
         eventCount: sql<number>`count(distinct ${eventThemes.eventId})`.as('eventCount'),
       })
       .from(themes)
-      .leftJoin(categories, eq(themes.categoryId, categories.id))
+      .innerJoin(categories, eq(themes.categoryId, categories.id))
       .leftJoin(subcategories, eq(themes.subcategoryId, subcategories.id))
       .leftJoin(eventThemes, eq(themes.id, eventThemes.themeId))
       .where(eq(categories.slug, categorySlug))
       .groupBy(themes.id, categories.id, subcategories.id)
       .orderBy(desc(themes.createdAt));
+
+    return results.map(result => ({
+      ...result,
+      category: result.category!,
+    }));
   }
 
   async getThemeById(id: number): Promise<ThemeWithEvents | undefined> {
@@ -206,7 +216,7 @@ export class DatabaseStorage implements IStorage {
         subcategory: subcategories,
       })
       .from(themes)
-      .leftJoin(categories, eq(themes.categoryId, categories.id))
+      .innerJoin(categories, eq(themes.categoryId, categories.id))
       .leftJoin(subcategories, eq(themes.subcategoryId, subcategories.id))
       .where(eq(themes.id, id));
 
@@ -221,6 +231,7 @@ export class DatabaseStorage implements IStorage {
 
     return {
       ...themeResult,
+      category: themeResult.category!,
       events: themeEvents.map(result => result.events),
     };
   }

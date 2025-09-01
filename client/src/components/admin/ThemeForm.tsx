@@ -201,6 +201,7 @@ export default function ThemeForm() {
                           placeholder="List the main players involved in this story"
                           className="resize-none"
                           {...field}
+                          value={field.value || ""}
                           data-testid="input-theme-stakeholders"
                         />
                       </FormControl>
@@ -221,6 +222,7 @@ export default function ThemeForm() {
                           placeholder="What each stakeholder has to gain or lose"
                           className="resize-none"
                           {...field}
+                          value={field.value || ""}
                           data-testid="input-theme-stakes"
                         />
                       </FormControl>
@@ -241,6 +243,7 @@ export default function ThemeForm() {
                           placeholder="Key questions that remain to be answered"
                           className="resize-none"
                           {...field}
+                          value={field.value || ""}
                           data-testid="input-theme-questions"
                         />
                       </FormControl>

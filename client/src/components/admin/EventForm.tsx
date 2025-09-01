@@ -48,7 +48,7 @@ export default function EventForm() {
       form.reset();
       queryClient.invalidateQueries({ queryKey: ["/api/admin/events"] });
     },
-    onError: (error) => {
+    onError: async (error) => {
       if (isUnauthorizedError(error)) {
         toast({
           title: "Unauthorized",
@@ -60,15 +60,32 @@ export default function EventForm() {
         }, 500);
         return;
       }
+      
+      // Try to get detailed error message
+      let errorMessage = "Failed to create event";
+      if (error instanceof Error) {
+        try {
+          const errorData = JSON.parse(error.message.split(': ')[1] || '{}');
+          if (errorData.errors && Array.isArray(errorData.errors)) {
+            errorMessage = errorData.errors.map((e: any) => `${e.path?.join('.') || 'field'}: ${e.message}`).join(', ');
+          } else if (errorData.message) {
+            errorMessage = errorData.message;
+          }
+        } catch {
+          errorMessage = error.message;
+        }
+      }
+      
       toast({
-        title: "Error",
-        description: "Failed to create event",
+        title: "Validation Error",
+        description: errorMessage,
         variant: "destructive",
       });
     },
   });
 
   const onSubmit = (data: InsertEvent) => {
+    console.log("Submitting event data:", data);
     createEventMutation.mutate(data);
   };
 
@@ -209,29 +226,36 @@ export default function EventForm() {
                 <FormItem>
                   <FormLabel>Themes</FormLabel>
                   <div className="space-y-2 max-h-32 overflow-y-auto border border-input rounded-md p-2">
-                    {themes.map((theme) => (
-                      <div key={theme.id} className="flex items-center space-x-2">
-                        <Checkbox
-                          id={`theme-${theme.id}`}
-                          checked={field.value.includes(theme.id)}
-                          onCheckedChange={(checked) => {
-                            if (checked) {
-                              field.onChange([...field.value, theme.id]);
-                            } else {
-                              field.onChange(field.value.filter(id => id !== theme.id));
-                            }
-                          }}
-                          data-testid={`checkbox-theme-${theme.id}`}
-                        />
-                        <label 
-                          htmlFor={`theme-${theme.id}`}
-                          className="text-sm cursor-pointer"
-                        >
-                          {theme.title}
-                        </label>
-                      </div>
-                    ))}
+                    {themes.length === 0 ? (
+                      <p className="text-sm text-muted-foreground p-2">No themes available. Please create a theme first.</p>
+                    ) : (
+                      themes.map((theme) => (
+                        <div key={theme.id} className="flex items-center space-x-2">
+                          <Checkbox
+                            id={`theme-${theme.id}`}
+                            checked={field.value.includes(theme.id)}
+                            onCheckedChange={(checked) => {
+                              if (checked) {
+                                field.onChange([...field.value, theme.id]);
+                              } else {
+                                field.onChange(field.value.filter(id => id !== theme.id));
+                              }
+                            }}
+                            data-testid={`checkbox-theme-${theme.id}`}
+                          />
+                          <label 
+                            htmlFor={`theme-${theme.id}`}
+                            className="text-sm cursor-pointer"
+                          >
+                            {theme.title}
+                          </label>
+                        </div>
+                      ))
+                    )}
                   </div>
+                  {field.value.length === 0 && (
+                    <p className="text-sm text-destructive">Please select at least one theme</p>
+                  )}
                   <FormMessage />
                 </FormItem>
               )}

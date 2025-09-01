@@ -193,11 +193,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/admin/events', isAuthenticated, async (req, res) => {
     try {
+      console.log("Received event data:", JSON.stringify(req.body, null, 2));
       const validatedData = insertEventSchema.parse(req.body);
       const event = await storage.createEvent(validatedData);
       res.status(201).json(event);
     } catch (error) {
       if (error instanceof z.ZodError) {
+        console.error("Validation error:", JSON.stringify(error.errors, null, 2));
         return res.status(400).json({ message: "Validation error", errors: error.errors });
       }
       console.error("Error creating event:", error);

@@ -1,0 +1,45 @@
+Project Goal: Build an MVP for a curated news platform that shows users timelines of events grouped under themes (e.g., “Indian Economy 2025”, “Russia–Ukraine War”). The MVP should have zero AI — all content will be curated, written, and input manually through an internal tool.
+Core Features
+1. Admin Tool (Internal CMS)
+   * Simple web-based dashboard for admins/editors.
+   * Ability to:
+      * Manually add news events (headline, summary, source link, date, importance level, thumbnail image).
+      * Assign events to one or more themes (themes can be created/edited by admin).
+      * Rank events within a theme timeline (drag-and-drop or priority field).
+      * Edit or delete events and themes.
+   * Event fields:
+      * Title (short, <100 chars)
+      * Summary (2–3 sentences)
+      * Source URL
+      * Date (calendar picker)
+      * Theme(s) (select multiple)
+      * Importance (None, Major Development, Key Event)
+      * Thumbnail image (upload or paste link)
+2. Frontend (User-Facing App/Website)
+   * Home page: shows list of themes with short descriptions.
+   * Theme page: displays timeline of curated events (chronological order, grouped by importance).
+   * Event card: shows title, short summary, date, thumbnail, importance color-code, and source link.
+   * Basic navigation bar with categories (Politics, Economy, Business, Tech, Science, Culture, World Affairs).
+3. Content Model (Backend)
+   * Store events in a database (e.g., Postgres, MongoDB, or Firebase).
+   * Each event linked to one or more themes.
+   * Themes stored separately with metadata (title, description, category).
+Tech Stack Recommendation
+* Frontend: React (or Next.js if you want SSR).
+* Backend: Node.js (Express) or Django.
+* Database: Postgres (relational is better since events are linked to multiple themes).
+* Hosting: Vercel/Netlify for frontend, Render/Heroku/AWS for backend.
+* Admin Dashboard: Basic CRUD tool, can be custom-built or bootstrapped with something like Retool/Directus/Strapi (to save dev time).
+Constraints for MVP
+* No AI for sourcing, clustering, summarization, or classification.
+* All event data is manually curated by humans via the internal tool.
+* Focus on speed: should be functional within 4–6 weeks of dev time.
+Roadmap
+MVP (Manual Version)
+* Internal CMS for manual entry of events/themes.
+* Frontend to display timelines by theme.
+* Basic navigation and categorization.
+Future Versions (not in MVP, just placeholders)
+* AI-assisted clustering, ranking, and summarization of events.
+* Automatic sourcing from RSS feeds/web scrapers.
+* Search and recommendation engine for niche themes.

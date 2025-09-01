@@ -151,11 +151,11 @@ export const insertThemeSchema = createInsertSchema(themes).pick({
 export const insertEventSchema = createInsertSchema(events).pick({
   title: true,
   summary: true,
-  date: true,
   sourceUrl: true,
   importance: true,
   thumbnailImageUrl: true,
 }).extend({
+  date: z.coerce.date(),
   themeIds: z.array(z.number()).min(1, "At least one theme must be selected"),
 });
 
